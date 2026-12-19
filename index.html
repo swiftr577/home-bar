@@ -590,9 +590,9 @@ function evaluate(rec){
 const UNITS=/^(tsp|leaves|dash|dashes|cube|whole|half|optional|rinse|splash|on the side|lightly whipped)/;
 function fmtQ(i){
   const q=i.q*S.drinks;
-  if(i.q===0) return i.note||'to taste';
-  if(i.note&&UNITS.test(i.note)) return `${q} ${i.note}`;
-  if(i.note&&/^(whole|half)/.test(i.note)) return `${q} ${i.note}`;
+  if(i.q===0) return esc(i.note||'to taste');
+  if(i.note&&UNITS.test(i.note)) return `${q} ${esc(i.note)}`;
+  if(i.note&&/^(whole|half)/.test(i.note)) return `${q} ${esc(i.note)}`;
   return `${q} ml`+(i.note?` <small>(${esc(i.note)})</small>`:'');
 }
 
@@ -887,7 +887,7 @@ function openShare(){
   $('#copy-link').onclick=async()=>{ try{ await navigator.clipboard.writeText(url); $('#copy-link').textContent='Copied'; }catch(e){ prompt('Copy this link:',url); } };
   $('#share-link').onclick=async()=>{ if(navigator.share){ try{ await navigator.share({title:'My home bar shelf',url}); }catch(e){} } else { try{ await navigator.clipboard.writeText(url); alert('Link copied — paste it to whoever needs it.'); }catch(e){ prompt('Copy this link:',url); } } };
   const draw=()=>{ try{ const q=qrcode(0,'M'); q.addData(url); q.make(); $('#qr').innerHTML=q.createImgTag(4,12); $('#qr').querySelector('img').style.maxWidth='70vw'; $('#qr').querySelector('img').style.height='auto'; }catch(e){ $('#qr').innerHTML='<div class="note">Too much to fit in a QR code — use the link instead.</div>'; } };
-  if(window.qrcode) draw(); else { const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload=draw; s.onerror=()=>{ $('#qr').innerHTML='<div class="note">QR needs a connection the first time — the link button still works.</div>'; }; document.head.appendChild(s); }
+  if(window.qrcode) draw(); else { const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.integrity='sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw=='; s.crossOrigin='anonymous'; s.referrerPolicy='no-referrer'; s.onload=draw; s.onerror=()=>{ $('#qr').innerHTML='<div class="note">QR needs a connection the first time — the link button still works.</div>'; }; document.head.appendChild(s); }
 }
 function offerIncoming(items){
   const rows=items.map(([n,ml])=>`<li><span>${esc(n)}${n in S.inv?'':' <small style="color:var(--amber)">new</small>'}</span><span>${ml} ml${n in S.inv&&S.inv[n]!==ml?` (you: ${S.inv[n]})`:''}</span></li>`).join('');
@@ -922,7 +922,7 @@ function openScanner(){
       tick();
     }catch(e){ $('#scan-note').textContent='Camera not available — use "Paste a link" instead.'; }
   };
-  if(window.jsQR) start(); else { const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'; s.onload=start; s.onerror=()=>{ $('#scan-note').textContent='Scanner needs a connection the first time — use "Paste a link" instead.'; }; document.head.appendChild(s); }
+  if(window.jsQR) start(); else { const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js'; s.integrity='sha512-km2iymd3n1jAWdN6++f1GnldlL9NWguUZjno1ipEzYzbY4pXjNh4LQ0/LuK8mCmi58kpGy6AmLS3xMhPdyGMFA=='; s.crossOrigin='anonymous'; s.referrerPolicy='no-referrer'; s.onload=start; s.onerror=()=>{ $('#scan-note').textContent='Scanner needs a connection the first time — use "Paste a link" instead.'; }; document.head.appendChild(s); }
 }
 function checkIncoming(){ const items=decodeShelf(location.hash); if(items&&items.length){ history.replaceState(null,'',location.pathname); offerIncoming(items); } }
 window.addEventListener('hashchange',checkIncoming);
